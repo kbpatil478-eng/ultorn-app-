@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="description" content="ULTORN — an installable AI assistant web app." />
+  <title>ULTORN — AI Assistant</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>ULTORN</h1>
+        <p id="status">System online</p>
+      </div>
+      <button id="installBtn" class="install" hidden>Install app</button>
+    </header>
+
+    <section class="core-wrap" aria-hidden="true">
+      <div class="core"><div class="ring r1"></div><div class="ring r2"></div><div class="eye"></div></div>
+    </section>
+
+    <section id="chat" class="chat" aria-live="polite"></section>
+
+    <div class="chips">
+      <button data-cmd="time kya hai">Time</button>
+      <button data-cmd="aaj ki date">Date</button>
+      <button data-cmd="ek joke sunao">Joke</button>
+      <button data-cmd="note save karo: kal kaam karna hai">Note save</button>
+      <button data-cmd="mere notes dikhao">Notes</button>
+    </div>
+
+    <form id="form" class="composer">
+      <button type="button" id="voiceBtn" aria-label="Voice command">🎙️</button>
+      <input id="input" autocomplete="off" placeholder="ULTORN se kuch poochho… / Ask ULTORN…" />
+      <button type="submit" aria-label="Send">➤</button>
+    </form>
+    <p class="hint">Try: “time kya hai”, “25 * 4”, “google par cats search karo”, “note save karo: …”</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
