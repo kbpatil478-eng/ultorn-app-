@@ -18,8 +18,23 @@
         <h1>ULTORN</h1>
         <p id="status">System online</p>
       </div>
-      <button id="installBtn" class="install" hidden>Install app</button>
+      <div class="top-actions">
+        <button id="brainBtn" class="install ghost">🧠 AI Brain</button>
+        <button id="installBtn" class="install" hidden>Install app</button>
+      </div>
     </header>
+
+    <section id="brainPanel" class="brain" hidden>
+      <h2>🧠 Real AI Brain</h2>
+      <p>Apni free Gemini API key yahan daalo. Key sirf <b>is phone/browser mein</b> save hogi — GitHub par nahi jayegi.</p>
+      <p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Free key yahan se banao →</a></p>
+      <input id="apiKey" type="password" autocomplete="off" placeholder="Gemini API key paste karo" />
+      <div class="brain-actions">
+        <button id="saveKey" type="button">Save key</button>
+        <button id="clearKey" type="button" class="ghost">Key hatao</button>
+      </div>
+      <p id="brainStatus" class="hint"></p>
+    </section>
 
     <section class="core-wrap" aria-hidden="true">
       <div class="core"><div class="ring r1"></div><div class="ring r2"></div><div class="eye"></div></div>

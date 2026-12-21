@@ -20,3 +20,11 @@ h1{margin:0;letter-spacing:.35em;font-size:28px}.topbar p{margin:6px 0 0;color:#
 .composer button{width:44px;height:44px;border-radius:50%;border:0;background:#e33;color:#fff;font-size:18px;cursor:pointer}
 #voiceBtn{background:rgba(255,255,255,.12)}
 .hint{color:#aab3c5;font-size:13px;text-align:center}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.install.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
+.brain{background:rgba(255,255,255,.07);border:1px solid rgba(255,90,60,.45);border-radius:18px;padding:16px;margin-top:14px}
+.brain h2{margin:0 0 8px;font-size:18px}.brain a{color:#ffb3a7}
+.brain input{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#0b0d12;color:#fff;font-size:15px}
+.brain-actions{display:flex;gap:8px;margin-top:10px}
+.brain-actions button{flex:1;padding:11px;border:0;border-radius:999px;background:#e33;color:#fff;font-weight:700;cursor:pointer}
+.brain-actions button.ghost{background:rgba(255,255,255,.12)}

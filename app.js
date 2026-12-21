@@ -24,7 +24,38 @@ function reply(text, voice = false) { addMsg(text); if (voice) speak(text); }
 
 function notes() { try { return JSON.parse(localStorage.getItem('ultorn-notes') || '[]'); } catch { return []; } }
 
-function handle(raw) {
+const history = [];
+function apiKey() { return localStorage.getItem('ultorn-gemini-key') || ''; }
+async function askBrain(q, voice) {
+  const key = apiKey();
+  if (!key) {
+    document.getElementById('brainPanel').hidden = false;
+    return reply('Real AI brain ke liye upar 🧠 AI Brain mein apni free Gemini API key daalo. Key sirf is phone mein rahegi, GitHub par nahi jayegi.', voice);
+  }
+  const thinking = addMsg('Soch raha hoon… 🧠');
+  history.push({ role: 'user', parts: [{ text: q }] });
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: 'Tum ULTORN ho, ek powerful but friendly AI assistant. User jis language mein baat kare (aksar Hinglish/Roman Hindi), usi mein short aur clear jawab do. Apne aap ko ULTORN kaho.' }] },
+        contents: history.slice(-12)
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.error?.message || ('HTTP ' + res.status));
+    const text = data?.candidates?.[0]?.content?.parts?.map(x => x.text || '').join('').trim();
+    if (!text) throw new Error('AI se jawab nahi aaya');
+    history.push({ role: 'model', parts: [{ text }] });
+    thinking.textContent = text;
+    if (voice) speak(text);
+  } catch (e) {
+    history.pop();
+    thinking.textContent = 'AI brain se jawab nahi aaya: ' + e.message + '\nKey sahi hai ya nahi, 🧠 AI Brain mein check karo.';
+  }
+}
+function handle(raw, voice = false) {
   const q = raw.trim();
   const s = q.toLowerCase();
   if (!q) return;
@@ -62,7 +93,7 @@ function handle(raw) {
     } catch {}
   }
 
-  return reply('Samajh gaya. Abhi ye starter version hai, isliye main time, date, notes, calculator, joke, Google/YouTube aur voice commands handle karta hoon. Real AI jawabon ke liye hum ismein ek AI API jod sakte hain.');
+  return askBrain(q, voice);
 }
 
 form.addEventListener('submit', e => { e.preventDefault(); handle(input.value); input.value=''; input.focus(); });
@@ -73,7 +104,7 @@ document.getElementById('voiceBtn').addEventListener('click', () => {
   if (!Rec) return reply('Is browser mein voice input available nahi hai. Chrome mein try karo.');
   const rec = new Rec(); rec.lang = 'hi-IN'; rec.interimResults = false;
   statusEl.textContent = 'Listening… bolo';
-  rec.onresult = e => { statusEl.textContent = 'System online'; handle(e.results[0][0].transcript); };
+  rec.onresult = e => { statusEl.textContent = 'System online'; handle(e.results[0][0].transcript, true); };
   rec.onerror = () => { statusEl.textContent = 'System online'; reply('Voice samajh nahi aaya, dobara try karo.'); };
   rec.onend = () => { statusEl.textContent = 'System online'; };
   rec.start();
@@ -89,5 +120,21 @@ document.getElementById('installBtn').addEventListener('click', async () => {
   document.getElementById('installBtn').hidden = true;
 });
 
+const brainPanel = document.getElementById('brainPanel');
+const brainStatus = document.getElementById('brainStatus');
+function refreshBrain() {
+  brainStatus.textContent = apiKey() ? '✅ AI brain connected hai. Kuch bhi poochho!' : 'Abhi key nahi hai — basic commands chalenge.';
+  statusEl.textContent = apiKey() ? 'System online · AI brain connected 🧠' : 'System online';
+}
+document.getElementById('brainBtn').addEventListener('click', () => { brainPanel.hidden = !brainPanel.hidden; refreshBrain(); });
+document.getElementById('saveKey').addEventListener('click', () => {
+  const v = document.getElementById('apiKey').value.trim();
+  if (!v) { brainStatus.textContent = 'Pehle key paste karo.'; return; }
+  localStorage.setItem('ultorn-gemini-key', v);
+  document.getElementById('apiKey').value = '';
+  refreshBrain(); reply('🧠 AI brain connect ho gaya! Ab kuch bhi poochho.');
+});
+document.getElementById('clearKey').addEventListener('click', () => { localStorage.removeItem('ultorn-gemini-key'); refreshBrain(); });
+refreshBrain();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 reply('System online. Main ULTORN hoon. Kuch poochho, ya mic dabakar bolo.');
