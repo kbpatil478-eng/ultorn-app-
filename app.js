@@ -28,6 +28,23 @@ const history = [];
 function apiKey() { return localStorage.getItem('ultorn-gemini-key') || ''; }
 async function askBrain(q, voice) {
   const key = apiKey();
+  if (!key && window.puter?.ai?.chat) {
+    const thinking = addMsg('Soch raha hoon… 🧠');
+    try {
+      const msgs = [{ role: 'system', content: 'Tum ULTORN ho, ek powerful but friendly AI assistant. User jis language mein baat kare (aksar Hinglish/Roman Hindi), usi mein short aur clear jawab do. Apne aap ko ULTORN kaho.' },
+        ...history.slice(-10).map(h => ({ role: h.role === 'model' ? 'assistant' : 'user', content: h.parts[0].text })),
+        { role: 'user', content: q }];
+      const res = await puter.ai.chat(msgs);
+      const text = (typeof res === 'string' ? res : (res?.message?.content || res?.text || String(res || ''))).trim();
+      if (!text) throw new Error('jawab khaali aaya');
+      history.push({ role: 'user', parts: [{ text: q }] }, { role: 'model', parts: [{ text }] });
+      thinking.textContent = text;
+      if (voice) speak(text);
+    } catch (e) {
+      thinking.textContent = 'Free AI brain se jawab nahi aaya. Upar 🧠 AI Brain mein apni free Gemini key daal do, phir pakka chalega.';
+    }
+    return;
+  }
   if (!key) {
     document.getElementById('brainPanel').hidden = false;
     return reply('Real AI brain ke liye upar 🧠 AI Brain mein apni free Gemini API key daalo. Key sirf is phone mein rahegi, GitHub par nahi jayegi.', voice);
@@ -123,8 +140,8 @@ document.getElementById('installBtn').addEventListener('click', async () => {
 const brainPanel = document.getElementById('brainPanel');
 const brainStatus = document.getElementById('brainStatus');
 function refreshBrain() {
-  brainStatus.textContent = apiKey() ? '✅ AI brain connected hai. Kuch bhi poochho!' : 'Abhi key nahi hai — basic commands chalenge.';
-  statusEl.textContent = apiKey() ? 'System online · AI brain connected 🧠' : 'System online';
+  brainStatus.textContent = apiKey() ? '✅ AI brain connected hai. Kuch bhi poochho!' : '✅ Free AI brain on hai — bina key ke bhi jawab milega.';
+  statusEl.textContent = apiKey() ? 'System online · AI brain connected 🧠' : 'System online · Free AI brain 🧠';
 }
 document.getElementById('brainBtn').addEventListener('click', () => { brainPanel.hidden = !brainPanel.hidden; refreshBrain(); });
 document.getElementById('saveKey').addEventListener('click', () => {
