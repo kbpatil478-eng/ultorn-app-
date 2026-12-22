@@ -38,7 +38,7 @@ async function askBrain(q, voice) {
       + (past ? '\nPichli baat:\n' + past : '') + '\nSawal: ' + q;
     async function tryOnce() {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 25000);
+      const timer = setTimeout(() => ctrl.abort(), 12000);
       try {
         const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt) + '?model=openai-fast', { signal: ctrl.signal });
         const text = (await res.text()).trim();
@@ -50,24 +50,12 @@ async function askBrain(q, voice) {
       } finally { clearTimeout(timer); }
     }
     try {
-      let text;
-      try { text = await tryOnce(); }
-      catch (e) {
-        // Free brain allows ~1 reply per 45s per IP. Wait and retry ONCE
-        // automatically so the user never has to retype the question.
-        let left = e.wait || 46;
-        while (left > 0) {
-          thinking.textContent = `Brain busy aahe — ${left} second madhe mi swata punha try karto. Thamb, punha vicharu nako. ⏳`;
-          await new Promise(r => setTimeout(r, 1000)); left--;
-        }
-        thinking.textContent = 'Punha try karto… 🧠';
-        text = await tryOnce();
-      }
+      const text = await tryOnce();
       history.push({ role: 'user', parts: [{ text: q }] }, { role: 'model', parts: [{ text }] });
       thinking.textContent = text;
       if (voice) speak(text);
     } catch (e) {
-      thinking.textContent = 'Brain ajun busy aahe. Thoda velani punha vichar — signup kinva number chi garaj nahi. 🙏';
+      thinking.textContent = 'Ha prashna mala ajun yet nahi, ani online brain busy aahe. VPN band karun punha vichar, kinva mala shikav: "shikav: prashna = jawab" 🙏';
     }
     return;
   }
