@@ -28,26 +28,48 @@ const history = [];
 function apiKey() { return localStorage.getItem('ultorn-gemini-key') || ''; }
 async function askBrain(q, voice) {
   const key = apiKey();
-  if (!key && window.puter?.ai?.chat) {
+  if (!key) {
+    // No-signup brain first: no Google account, no phone number, no key.
+    // On failure do NOT fall through to Puter: its signup asks for a phone
+    // number, which is exactly what blocked the user. Ask for a short wait.
     const thinking = addMsg('Soch raha hoon… 🧠');
+    const past = history.slice(-6).map(h => (h.role === 'model' ? 'ULTORN: ' : 'User: ') + h.parts[0].text).join('\n');
+    const prompt = 'Tum ULTORN ho. User ki language (Hinglish/Roman Marathi/English) mein short jawab do.'
+      + (past ? '\nPichli baat:\n' + past : '') + '\nSawal: ' + q;
+    async function tryOnce() {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 25000);
+      try {
+        const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt) + '?model=openai-fast', { signal: ctrl.signal });
+        const text = (await res.text()).trim();
+        if (!res.ok || !text || text.startsWith('{')) {
+          const wait = Math.min(60, Math.max(5, parseInt(res.headers.get('Retry-After'), 10) || 46));
+          const err = new Error('no-signup brain busy'); err.wait = wait; throw err;
+        }
+        return text;
+      } finally { clearTimeout(timer); }
+    }
     try {
-      const msgs = [{ role: 'system', content: 'Tum ULTORN ho, ek powerful but friendly AI assistant. User jis language mein baat kare (aksar Hinglish/Roman Hindi), usi mein short aur clear jawab do. Apne aap ko ULTORN kaho.' },
-        ...history.slice(-10).map(h => ({ role: h.role === 'model' ? 'assistant' : 'user', content: h.parts[0].text })),
-        { role: 'user', content: q }];
-      const res = await puter.ai.chat(msgs);
-      const text = (typeof res === 'string' ? res : (res?.message?.content || res?.text || String(res || ''))).trim();
-      if (!text) throw new Error('jawab khaali aaya');
+      let text;
+      try { text = await tryOnce(); }
+      catch (e) {
+        // Free brain allows ~1 reply per 45s per IP. Wait and retry ONCE
+        // automatically so the user never has to retype the question.
+        let left = e.wait || 46;
+        while (left > 0) {
+          thinking.textContent = `Brain busy aahe — ${left} second madhe mi swata punha try karto. Thamb, punha vicharu nako. ⏳`;
+          await new Promise(r => setTimeout(r, 1000)); left--;
+        }
+        thinking.textContent = 'Punha try karto… 🧠';
+        text = await tryOnce();
+      }
       history.push({ role: 'user', parts: [{ text: q }] }, { role: 'model', parts: [{ text }] });
       thinking.textContent = text;
       if (voice) speak(text);
     } catch (e) {
-      thinking.textContent = 'Free AI brain se jawab nahi aaya. Upar 🧠 AI Brain mein apni free Gemini key daal do, phir pakka chalega.';
+      thinking.textContent = 'Brain ajun busy aahe. Thoda velani punha vichar — signup kinva number chi garaj nahi. 🙏';
     }
     return;
-  }
-  if (!key) {
-    document.getElementById('brainPanel').hidden = false;
-    return reply('Real AI brain ke liye upar 🧠 AI Brain mein apni free Gemini API key daalo. Key sirf is phone mein rahegi, GitHub par nahi jayegi.', voice);
   }
   const thinking = addMsg('Soch raha hoon… 🧠');
   history.push({ role: 'user', parts: [{ text: q }] });
@@ -79,8 +101,8 @@ function handle(raw, voice = false) {
   addMsg(q, 'user');
 
   if (/\b(hi|hello|hey|namaste)\b/.test(s)) return reply('Hello. Main ULTORN hoon. Batao, kya karna hai?');
-  if (s.includes('time') || s.includes('samay') || s.includes('baje')) return reply(`Abhi time hai: ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`);
-  if (s.includes('date') || s.includes('tarikh') || s.includes('aaj')) return reply(`Aaj ki date: ${new Date().toLocaleDateString([], {weekday:'long', day:'numeric', month:'long', year:'numeric'})}`);
+  if (/\b(time|samay|baje|vel)\b/.test(s) && s.length < 30) return reply(`Abhi time hai: ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`);
+  if (/\b(date|tarikh|tarikh kya|aaj ki date|aajchi tarikh)\b/.test(s) && s.length < 30) return reply(`Aaj ki date: ${new Date().toLocaleDateString([], {weekday:'long', day:'numeric', month:'long', year:'numeric'})}`);
   if (s.includes('joke')) return reply('Computer doctor ke paas kyun gaya? Kyunki use virus ho gaya tha. 😄');
   if (s.includes('tum kaun') || s.includes('who are you') || s.includes('tumhara naam')) return reply('Main ULTORN hoon — tumhara installable AI assistant. Abhi main basic commands, notes, time/date, calculator aur voice samajhta hoon. Real AI brain jodne ke liye baad mein API connect kar sakte hain.');
 
