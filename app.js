@@ -90,8 +90,13 @@ async function askBrain(q, voice) {
     thinking.textContent = text;
     if (voice) speak(text);
   } catch (e) {
+    // Saved key is invalid/blocked: drop it and use the no-signup brain
+    // automatically, so the user is never stuck on a bad key.
     history.pop();
-    thinking.textContent = 'AI brain se jawab nahi aaya: ' + e.message + '\nKey sahi hai ya nahi, 🧠 AI Brain mein check karo.';
+    localStorage.removeItem('ultorn-gemini-key');
+    if (typeof refreshBrain === 'function') refreshBrain();
+    thinking.textContent = 'Juni key chalat nahi, ti kadhli. Free brain ne jawab deto… 🧠';
+    return askBrain(q, voice);
   }
 }
 function handle(raw, voice = false) {
