@@ -107,6 +107,10 @@ function localBrain(q, s) {
   if (teach) { const all = learned(); all[teach[1].trim().toLowerCase()] = teach[2].trim(); localStorage.setItem('ultorn-learned', JSON.stringify(all)); return `Shiklo! Ata "${teach[1].trim()}" vicharla tar mi "${teach[2].trim()}" sangen. 🧠`; }
   const known = learned()[s.replace(/[?!.]/g, '').trim()];
   if (known) return known;
+  if (/jay shree krishna|jai shri krishna|radhe radhe/.test(s)) return 'Jay Shree Krishna! 🙏 Kay madat karu?';
+  if (/jay shree ram|jai shri ram/.test(s)) return 'Jay Shree Ram! 🙏 Kay madat karu?';
+  if (/ganpati bappa/.test(s)) return 'Ganpati Bappa Morya! 🙏';
+  if (/har har mahadev/.test(s)) return 'Har Har Mahadev! 🙏';
   if (/^(hi|hello|hey|namaste|namaskar|ram ram)\b/.test(s)) return `Namaskar${name ? ' ' + name : ''}! Mi ULTORN. Kay madat karu? 🔴`;
   if (/(kasa aahes|kaise ho|how are you|kasa aahe)/.test(s)) return 'Mi ekdam mast aahe, system online! Tu kasa aahes?';
   if (/(tu kon|tum kon|tum kaun|who are you|tuza nav|tumhara naam)/.test(s)) return 'Mi ULTORN aahe — tuza swatacha AI assistant. Maza brain app madhech aahe, mhanun jawab lagech yeto. 🔴';
