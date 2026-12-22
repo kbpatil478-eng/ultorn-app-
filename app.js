@@ -96,9 +96,54 @@ async function askBrain(q, voice) {
     localStorage.removeItem('ultorn-gemini-key');
     if (typeof refreshBrain === 'function') refreshBrain();
     thinking.textContent = 'Juni key chalat nahi, ti kadhli. Free brain ne jawab deto… 🧠';
-    return askBrain(q, voice);
+    const fast = localBrain(q, s);
+  if (fast) return reply(fast);
+  return askBrain(q, voice);
   }
 }
+// ULTORN cha swatacha fast brain: app madhech, internet nako, jawab lagech.
+// Je yet nahi te online free brain kade jate.
+function learned() { try { return JSON.parse(localStorage.getItem('ultorn-learned') || '{}'); } catch { return {}; } }
+const JOKES = [
+  'Computer doctor kade ka gela? Tyala virus zala hota! 😄',
+  'Teacher: Homework ka nahi kela? Vidyarthi: Sir, light geli hoti. Teacher: Mag mombatti? Vidyarthi: Kaadi sapadli nahi! 😂',
+  'Pappu: Mi khup fast aahe. Mitra: Kasa? Pappu: Mi zoptana pan palto — swapnat! 😄',
+  'Mobile la thandi ka vajli? Tyachya windows ughdya hotya! 😂'
+];
+function localBrain(q, s) {
+  const name = localStorage.getItem('ultorn-user-name') || '';
+  const nameMatch = q.match(/(?:mera naam|maza nav|my name is)\s+([a-zA-Z]+)/i);
+  if (nameMatch) { localStorage.setItem('ultorn-user-name', nameMatch[1]); return `Thik aahe ${nameMatch[1]}, lakshat thevla! Ata mala tuza nav mahit aahe. 😊`; }
+  if (/(mera naam|maza nav) (kya|kay)/.test(s)) return name ? `Tuza nav ${name} aahe.` : 'Tu mala ajun nav sangitla nahis. Sang: "mera naam ..."';
+  const teach = q.match(/(?:shikav|sikhao|learn)[:\-]?\s*(.+?)\s*=\s*(.+)/i);
+  if (teach) { const all = learned(); all[teach[1].trim().toLowerCase()] = teach[2].trim(); localStorage.setItem('ultorn-learned', JSON.stringify(all)); return `Shiklo! Ata "${teach[1].trim()}" vicharla tar mi "${teach[2].trim()}" sangen. 🧠`; }
+  const known = learned()[s.replace(/[?!.]/g, '').trim()];
+  if (known) return known;
+  if (/^(hi|hello|hey|namaste|namaskar|ram ram)\b/.test(s)) return `Namaskar${name ? ' ' + name : ''}! Mi ULTORN. Kay madat karu? 🔴`;
+  if (/(kasa aahes|kaise ho|how are you|kasa aahe)/.test(s)) return 'Mi ekdam mast aahe, system online! Tu kasa aahes?';
+  if (/(tu kon|tum kon|tum kaun|who are you|tuza nav|tumhara naam)/.test(s)) return 'Mi ULTORN aahe — tuza swatacha AI assistant. Maza brain app madhech aahe, mhanun jawab lagech yeto. 🔴';
+  if (/(kay karu shaktos|kya kar sakte|help|madat)/.test(s)) return 'Mi he karu shakto:\n• Bolne — Marathi/Hindi madhe prashna vichar\n• Cricket ani general knowledge\n• Hisheb — "25 * 4"\n• Notes — "note save karo: ..."\n• Time/date, jokes\n• Shikav mala — "shikav: prashna = jawab"\n• Google/YouTube ughadne';
+  if (/joke|vinod|hasav/.test(s)) return JOKES[Math.floor(Math.random() * JOKES.length)];
+  if (/(dhanyavad|thank|shukriya)/.test(s)) return 'Welcome! Ajun kahi hav asel tar sang. 😊';
+  if (/^(bye|tata|chal yeto|good night|shubh ratri)/.test(s)) return 'Bye! Punha bhetu. 🔴';
+  if (/(motivation|prerna|haar|thaklo|tension)/.test(s)) return 'Haru nako. Motha vijay lahan lahan payryanni milto. Aaj fakt ek lahan paul ghe — tech purese aahe. 💪';
+  if (/abhishek/.test(s)) return 'Abhishek Sharma: T20I madhe Bharat cha sarvat motha score 135 (54 ball), 37 ball madhe shatak, ek innings madhe 13 sixes, ani 931 rating points — itihasachi sarvat unch T20I rating! 🔥';
+  if (/rohit/.test(s)) return 'Rohit Sharma (Hitman): ODI madhe 3 double centuries, sarvat motha ODI score 264*, ani international cricket madhe sarvat jast sixes. 🏏';
+  if (/yuvraj/.test(s)) return 'Yuvraj Singh: 2007 T20 World Cup madhe ek over madhe 6 sixes, ani 12 ball madhe fifty — ajunhi record! 🔥';
+  if (/virat|kohli/.test(s)) return 'Virat Kohli: ODI madhe sarvat jast centuries cha record tyachya navavar aahe. Chase master! 👑';
+  if (/dhoni/.test(s)) return 'MS Dhoni: Bharat la T20 World Cup 2007, ODI World Cup 2011 ani Champions Trophy 2013 jinkun denara captain. Captain Cool! 🧢';
+  if (/(bharat|india).*(rajdhani|capital)|(rajdhani|capital).*(bharat|india)/.test(s)) return 'Bharat chi rajdhani New Delhi aahe.';
+  if (/maharashtra.*rajdhani|rajdhani.*maharashtra/.test(s)) return 'Maharashtra chi rajdhani Mumbai aahe.';
+  if (/(sarvat motha grah|largest planet)/.test(s)) return 'Sarvat motha grah Jupiter (Guru) aahe.';
+  if (/(surya|sun).*(kuth|kuthe|kahan)/.test(s) || /surya ugavto/.test(s)) return 'Surya purve kadun ugavto ani pashchime kade mavalto.';
+  if (/(pani|water).*(formula|rasayan)/.test(s)) return 'Panya cha formula H2O aahe.';
+  if (/(rashtriya prani|national animal)/.test(s)) return 'Bharat cha rashtriya prani Bengal tiger (vagh) aahe.';
+  if (/(rashtriya pakshi|national bird)/.test(s)) return 'Bharat cha rashtriya pakshi mor (peacock) aahe.';
+  if (/(kiti rajya|how many states)/.test(s)) return 'Bharat madhe 28 rajya ani 8 kendra shasit pradesh aahet.';
+  if (/(tu khara|real aahes|robot)/.test(s)) return 'Mi ek AI assistant aahe, manus nahi. Pan mi tuza mitra sarkha bolu shakto. 🔴';
+  return null;
+}
+
 function handle(raw, voice = false) {
   const q = raw.trim();
   const s = q.toLowerCase();
@@ -137,6 +182,8 @@ function handle(raw, voice = false) {
     } catch {}
   }
 
+  const fast = localBrain(q, s);
+  if (fast) return reply(fast);
   return askBrain(q, voice);
 }
 
