@@ -1,40 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="mr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0d12" />
   <meta name="description" content="ULTORN — an installable AI assistant web app." />
   <title>ULTORN — AI Assistant</title>
-  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="manifest" href="manifest.webmanifest?v=11" />
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <main class="app">
     <header class="topbar">
       <div>
         <h1>ULTORN</h1>
-        <p id="status">System online</p>
+        <p id="status">System online · Fast brain · v11</p>
       </div>
       <div class="top-actions">
-        <button id="brainBtn" class="install ghost">🧠 AI Brain</button>
         <button id="installBtn" class="install" hidden>Install app</button>
       </div>
     </header>
-
-    <section id="brainPanel" class="brain" hidden>
-      <h2>🧠 Real AI Brain</h2>
-      <p>Bina key ke bhi free AI brain chalega. Zyada tez jawab ke liye apni free Gemini API key yahan daal sakte ho. Key sirf <b>is phone/browser mein</b> save hogi — GitHub par nahi jayegi.</p>
-      <p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Free key yahan se banao →</a></p>
-      <input id="apiKey" type="password" autocomplete="off" placeholder="Gemini API key paste karo" />
-      <div class="brain-actions">
-        <button id="saveKey" type="button">Save key</button>
-        <button id="clearKey" type="button" class="ghost">Key hatao</button>
-      </div>
-      <p id="brainStatus" class="hint"></p>
-    </section>
 
     <section class="core-wrap" aria-hidden="true">
       <div class="core"><div class="ring r1"></div><div class="ring r2"></div><div class="eye"></div></div>
@@ -43,20 +30,21 @@
     <section id="chat" class="chat" aria-live="polite"></section>
 
     <div class="chips">
-      <button data-cmd="time kya hai">Time</button>
-      <button data-cmd="aaj ki date">Date</button>
-      <button data-cmd="ek joke sunao">Joke</button>
-      <button data-cmd="note save karo: kal kaam karna hai">Note save</button>
-      <button data-cmd="mere notes dikhao">Notes</button>
+      <button data-cmd="Jay Shree Krishna">Jay Shree Krishna</button>
+      <button data-cmd="Tu kon aahes?">Tu kon aahes?</button>
+      <button data-cmd="Vel kay ahe?">Vel</button>
+      <button data-cmd="Aajchi tarikh kay ahe?">Tarikh</button>
+      <button data-cmd="Ek joke sang">Joke</button>
+      <button data-cmd="Rohit Sharma kon ahe?">Rohit</button>
     </div>
 
     <form id="form" class="composer">
       <button type="button" id="voiceBtn" aria-label="Voice command">🎙️</button>
-      <input id="input" autocomplete="off" placeholder="ULTORN se kuch poochho… / Ask ULTORN…" />
+      <input id="input" autocomplete="off" placeholder="ULTORN la kahi vichar…" />
       <button type="submit" aria-label="Send">➤</button>
     </form>
-    <p class="hint">Try: “time kya hai”, “25 * 4”, “google par cats search karo”, “note save karo: …”</p>
+    <p class="hint">Try kar: “Jay Shree Krishna”, “25 * 4”, “note save kar: …”</p>
   </main>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
